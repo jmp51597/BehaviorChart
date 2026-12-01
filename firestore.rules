@@ -1,0 +1,159 @@
+rules_version = '2';
+
+// Who can see and change what. Summary:
+// - Teachers see and edit only students they're on (teacherIds).
+// - Parents see only their own child (parentIds), never edit.
+// - Nobody can make themselves a teacher or parent, or join a student,
+//   without an invite sent to their email address.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function myEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function myRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isTeacher() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && myRole() == "teacher";
+    }
+
+    function invite(code) {
+      return get(/databases/$(database)/documents/invites/$(code)).data;
+    }
+
+    function inviteKind(inv) {
+      return inv.get("kind", "parent");
+    }
+
+    // The invite exists and was sent to this account's email
+    function inviteIsForMe(code) {
+      return code is string
+        && exists(/databases/$(database)/documents/invites/$(code))
+        && myEmail() in invite(code).emails;
+    }
+
+    // ----- Accounts -----
+    match /users/{uid} {
+      // Teachers can see each other's names on a shared student
+      allow read: if signedIn() && (request.auth.uid == uid || isTeacher());
+
+      // A new account gets its role only from an invite sent to its email
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && inviteIsForMe(request.resource.data.viaInvite)
+        && request.resource.data.role ==
+             (inviteKind(invite(request.resource.data.viaInvite)) == "teacher" ? "teacher" : "parent");
+
+      // You can update your own name/email, never your role
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.role == resource.data.role;
+
+      allow delete: if false;
+    }
+
+    // ----- Students -----
+    match /students/{sid} {
+      function onStudentAsTeacher() {
+        return request.auth.uid in resource.data.get("teacherIds", []);
+      }
+
+      function onStudentAsParent() {
+        return request.auth.uid in resource.data.get("parentIds", []);
+      }
+
+      function changed() {
+        return request.resource.data.diff(resource.data).affectedKeys();
+      }
+
+      // The list after the change is the old list plus me, nothing else
+      function addsOnlyMe(field) {
+        return request.resource.data.get(field, []).toSet()
+          == resource.data.get(field, []).toSet().union([request.auth.uid].toSet());
+      }
+
+      function joinInviteOk(kind) {
+        let code = request.resource.data.joinInvite;
+        return inviteIsForMe(code)
+          && invite(code).studentDocId == sid
+          && inviteKind(invite(code)) == kind;
+      }
+
+      allow read: if signedIn() && (onStudentAsTeacher() || onStudentAsParent());
+
+      allow create: if isTeacher()
+        && request.resource.data.teacherIds == [request.auth.uid]
+        && request.resource.data.createdBy == request.auth.uid;
+
+      // Teachers on the student can change anything, as long as at least one teacher is left
+      allow update: if isTeacher()
+        && onStudentAsTeacher()
+        && request.resource.data.teacherIds.size() > 0;
+
+      // A parent joining through an invite
+      allow update: if signedIn()
+        && myRole() == "parent"
+        && changed().hasOnly(["parentIds", "joinInvite"])
+        && addsOnlyMe("parentIds")
+        && joinInviteOk("parent");
+
+      // A teacher joining through an invite (each teacher link works once)
+      allow update: if isTeacher()
+        && changed().hasOnly(["teacherIds", "teacherInvites", "joinInvite"])
+        && addsOnlyMe("teacherIds")
+        && joinInviteOk("teacher")
+        && !("lastAcceptedAt" in invite(request.resource.data.joinInvite));
+
+      allow delete: if false;
+
+      // ----- One doc per school day -----
+      match /days/{day} {
+        function student() {
+          return get(/databases/$(database)/documents/students/$(sid)).data;
+        }
+
+        allow read: if signedIn()
+          && (request.auth.uid in student().get("teacherIds", [])
+              || request.auth.uid in student().get("parentIds", []));
+
+        allow write: if isTeacher()
+          && request.auth.uid in student().get("teacherIds", []);
+      }
+    }
+
+    // ----- Invites -----
+    // The code is a long random secret, so anyone holding the link may read
+    // that one invite. Nobody can list them.
+    match /invites/{code} {
+      function teacherOnInviteStudent(studentDocId) {
+        return isTeacher()
+          && request.auth.uid in get(/databases/$(database)/documents/students/$(studentDocId)).data.get("teacherIds", []);
+      }
+
+      allow get: if signedIn();
+      allow list: if false;
+
+      allow create: if teacherOnInviteStudent(request.resource.data.studentDocId)
+        && request.resource.data.createdBy == request.auth.uid;
+
+      // Accepting: only the invited person, only the "accepted" fields
+      allow update: if signedIn()
+        && myEmail() in resource.data.emails
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["acceptedBy", "lastAcceptedAt"])
+        && request.resource.data.acceptedBy.toSet()
+             == resource.data.get("acceptedBy", []).toSet().union([request.auth.uid].toSet());
+
+      // Cancelling: a teacher on that student
+      allow delete: if teacherOnInviteStudent(resource.data.studentDocId);
+    }
+  }
+}

@@ -26,6 +26,10 @@
         <div class="login">
           <h1><span class="brand-mark" aria-hidden="true">😊</span> Behavior Chart</h1>
           <p class="lede">One shared chart for every teacher who works with your student, and a window for their parents.</p>
+          <div id="invite-banner" class="invite-banner" hidden>
+            <strong>You've been invited to follow a student's behavior chart.</strong>
+            New here? Type the email the invite was sent to, pick a password, and tap <em>Create account</em>. Already have an account? Just log in.
+          </div>
           <label for="email">Email</label>
           <input id="email" type="email" autocomplete="email" />
           <label for="password">Password</label>
@@ -40,15 +44,88 @@
 
       <!-- Teacher home: list of students -->
       <section id="view-teacher" class="view" hidden>
-        <h2>My students</h2>
-        <p class="lede">Pick a student to fill in today's chart.</p>
+        <div class="home-head">
+          <div>
+            <h2>My students</h2>
+            <p class="lede">Pick a student to fill in today's chart.</p>
+          </div>
+          <button id="add-student-btn" class="btn-primary">+ Add student</button>
+        </div>
+        <p id="teacher-home-message" class="invite-result" role="status" hidden></p>
+
+        <form id="add-student-form" class="add-student" hidden>
+          <h3>New student</h3>
+          <div class="field-row">
+            <div>
+              <label for="new-name">Name</label>
+              <input id="new-name" type="text" autocomplete="off" required />
+            </div>
+            <div>
+              <label for="new-student-id">Student ID</label>
+              <input id="new-student-id" type="text" autocomplete="off" required />
+            </div>
+          </div>
+          <label for="new-description">Description</label>
+          <textarea id="new-description" rows="3" placeholder="What should other teachers know about this student?"></textarea>
+          <label for="new-goal">Goal</label>
+          <textarea id="new-goal" rows="2" placeholder="e.g. Stay in seat during Math for 4 out of 5 days"></textarea>
+          <label for="new-goal-amount">Goal duration</label>
+          <div class="duration">
+            <input id="new-goal-amount" type="number" min="1" max="365" step="1" inputmode="numeric" placeholder="e.g. 4" />
+            <select id="new-goal-unit" aria-label="Goal duration unit">
+              <option value="days">days</option>
+              <option value="weeks" selected>weeks</option>
+              <option value="months">months</option>
+            </select>
+            <span id="new-goal-ends" class="duration-ends"></span>
+          </div>
+
+          <fieldset class="parent-block">
+            <legend>Parents / guardians <span class="legend-sub">optional</span></legend>
+            <label for="new-parent-emails">Parent email</label>
+            <input id="new-parent-emails" type="email" multiple autocomplete="off" placeholder="parent@example.com (separate several with commas)" />
+            <label class="check"><input id="new-invite" type="checkbox" checked /> Email them a link to view the chart online</label>
+            <label class="check"><input id="new-updates" type="checkbox" /> Remind me to send them progress updates</label>
+            <div class="indent">
+              <label for="new-update-frequency" class="visually-hidden">How often</label>
+              <select id="new-update-frequency" disabled>
+                <option value="weekly">Every week</option>
+                <option value="biweekly" selected>Every 2 weeks</option>
+                <option value="monthly">Every month</option>
+              </select>
+            </div>
+          </fieldset>
+
+          <div class="form-actions">
+            <button type="submit" id="save-student-btn" class="btn-primary">Save student</button>
+            <button type="button" id="cancel-student-btn" class="btn-quiet">Cancel</button>
+          </div>
+          <p id="add-student-error" class="error" role="alert"></p>
+        </form>
+
+        <!-- After saving a student with parent emails: send the invite -->
+        <div id="invite-step" class="add-student invite-step" hidden>
+          <h3><span id="invite-step-name"></span> is added</h3>
+          <p>Last step: email the parents their link. Your email app opens with it filled in, so you can check it before sending.</p>
+          <p class="invite-to">To: <strong id="invite-step-emails"></strong></p>
+          <p id="invite-step-warning" class="invite-warning" hidden></p>
+          <div class="form-actions">
+            <button type="button" id="send-invite-btn" class="btn-primary">Open invite email</button>
+            <button type="button" id="copy-invite-btn" class="btn-quiet">Copy link</button>
+            <button type="button" id="done-invite-btn" class="btn-quiet">Done</button>
+          </div>
+          <p id="invite-step-status" class="email-status" role="status"></p>
+        </div>
+
         <div id="student-list"></div>
       </section>
 
-      <!-- Parent home (built in Phase 7) -->
+      <!-- Parent home: their children, read-only -->
       <section id="view-parent" class="view" hidden>
         <h2>My child</h2>
-        <p class="lede">You'll be able to follow your child's chart here soon.</p>
+        <p class="lede">Pick your child to see their chart. You can look as often as you like; teachers fill it in during the day.</p>
+        <p id="invite-result" class="invite-result" role="status" hidden></p>
+        <div id="parent-student-list" class="student-grid"></div>
       </section>
 
       <!-- One student's chart for today -->
@@ -57,16 +134,217 @@
         <div class="chart-head">
           <div>
             <h2 id="chart-title"></h2>
-            <p id="chart-date" class="lede"></p>
+            <button id="edit-student-btn" type="button" class="btn-quiet btn-small teacher-only">Edit student</button>
           </div>
           <div class="tally">
             <p id="chart-total"></p>
             <div class="tally-bar"><div id="chart-bar"></div></div>
           </div>
         </div>
-        <p class="hint">Tap a box to rate it: <span class="emo">😊</span> then <span class="emo">😐</span> then <span class="emo">😞</span>, and once more to clear.</p>
+        <dl id="chart-about" class="about">
+          <div id="chart-description-wrap"><dt>About</dt><dd id="chart-description"></dd></div>
+          <div id="chart-goal-wrap">
+            <dt class="goal-head">Goal <button id="edit-goal-btn" type="button" class="btn-quiet btn-small teacher-only">Edit goal</button></dt>
+            <dd id="chart-goal"></dd>
+            <dd id="chart-goal-duration" class="goal-duration"></dd>
+            <dd id="chart-goal-empty" class="goal-empty">No goal set yet.</dd>
+          </div>
+        </dl>
+
+        <form id="goal-form" class="add-student goal-form teacher-only" hidden>
+          <h3>Update goal</h3>
+          <label for="goal-text">Goal</label>
+          <textarea id="goal-text" rows="2" placeholder="e.g. Stay in seat during Math for 4 out of 5 days"></textarea>
+          <label for="goal-amount">Goal duration</label>
+          <div class="duration">
+            <input id="goal-amount" type="number" min="1" max="365" step="1" inputmode="numeric" placeholder="e.g. 4" />
+            <select id="goal-unit" aria-label="Goal duration unit">
+              <option value="days">days</option>
+              <option value="weeks" selected>weeks</option>
+              <option value="months">months</option>
+            </select>
+          </div>
+          <label for="goal-start">Start date</label>
+          <div class="duration">
+            <input id="goal-start" type="date" />
+            <button id="goal-start-today" type="button" class="btn-quiet btn-small">Start over from today</button>
+          </div>
+          <p id="goal-ends" class="duration-ends"></p>
+          <div class="form-actions">
+            <button type="submit" id="save-goal-btn" class="btn-primary">Save goal</button>
+            <button type="button" id="cancel-goal-btn" class="btn-quiet">Cancel</button>
+          </div>
+          <p id="goal-error" class="error" role="alert"></p>
+        </form>
+        <nav class="day-nav" aria-label="Choose a day">
+          <button id="prev-day-btn" type="button" class="icon-btn" aria-label="Previous day" title="Previous day">‹</button>
+          <p id="chart-date" class="day-label" aria-live="polite"></p>
+          <button id="next-day-btn" type="button" class="icon-btn" aria-label="Next day" title="Next day">›</button>
+          <button id="today-btn" type="button" class="btn-quiet btn-small">Back to today</button>
+          <button id="skip-day-btn" type="button" class="btn-quiet btn-small skip-day-btn teacher-only">Skip this day</button>
+        </nav>
+
+        <form id="skip-form" class="add-student skip-form teacher-only" hidden>
+          <h3>Skip this day</h3>
+          <p class="progress-sub">Skipped days don't count toward progress.</p>
+          <fieldset class="reason-group">
+            <legend>Reason</legend>
+            <label class="reason"><input type="radio" name="skip-reason" value="student-absent" checked /> Student absent / sick</label>
+            <label class="reason"><input type="radio" name="skip-reason" value="teacher-absent" /> Teacher absent / sick</label>
+            <label class="reason"><input type="radio" name="skip-reason" value="no-school" /> No school (holiday, snow day)</label>
+            <label class="reason"><input type="radio" name="skip-reason" value="special-event" /> Field trip / special event</label>
+            <label class="reason"><input type="radio" name="skip-reason" value="testing" /> Testing day</label>
+            <label class="reason"><input type="radio" name="skip-reason" value="other" /> Other</label>
+          </fieldset>
+          <label for="skip-note">Note <span class="legend-sub">optional</span></label>
+          <input id="skip-note" type="text" maxlength="200" placeholder="e.g. Sub didn't fill in the chart" />
+          <div class="form-actions">
+            <button type="submit" id="save-skip-btn" class="btn-primary">Skip day</button>
+            <button type="button" id="cancel-skip-btn" class="btn-quiet">Cancel</button>
+          </div>
+          <p id="skip-error" class="error" role="alert"></p>
+        </form>
+
+        <div id="skip-banner" class="skip-banner" role="status" hidden>
+          <div>
+            <p class="skip-title">Day skipped: <span id="skip-reason-text"></span></p>
+            <p id="skip-note-text" class="skip-note"></p>
+            <p id="skip-hidden-ratings" class="skip-note"></p>
+          </div>
+          <button id="unskip-btn" type="button" class="btn-quiet btn-small teacher-only">Undo skip</button>
+        </div>
+
+        <p id="chart-hint" class="hint teacher-only">Tap a box to rate it: <span class="emo">😊</span> then <span class="emo">😐</span> then <span class="emo">😞</span>, and once more to clear.</p>
         <div id="chart-grid"></div>
         <p id="chart-error" class="error" role="alert"></p>
+
+        <!-- Progress over a range of days -->
+        <section class="progress" aria-labelledby="progress-title">
+          <div class="progress-head">
+            <h3 id="progress-title">Progress</h3>
+            <div class="range-picker" role="group" aria-label="Date range">
+              <button type="button" class="range-btn" data-range="goal">Goal period</button>
+              <button type="button" class="range-btn" data-range="14">Last 2 weeks</button>
+              <button type="button" class="range-btn" data-range="30">Last 30 days</button>
+            </div>
+          </div>
+          <div id="update-due" class="update-due teacher-only" hidden>
+            <span><strong>Parent update due.</strong> <span id="update-due-text"></span></span>
+            <button id="send-due-update-btn" type="button" class="btn-primary btn-compact">Send update</button>
+          </div>
+          <div class="progress-subrow">
+            <p id="progress-range-label" class="progress-sub"></p>
+            <button id="email-update-btn" type="button" class="btn-quiet btn-small teacher-only">✉ Email this update</button>
+          </div>
+
+          <form id="email-form" class="email-form teacher-only" hidden>
+            <h4>Email this update</h4>
+            <p class="progress-sub">Opens your email app with the summary filled in, so you can check it before sending.</p>
+            <label for="email-to">Send to</label>
+            <input id="email-to" type="email" multiple autocomplete="email" placeholder="parent@example.com, other teacher…" />
+            <label for="email-subject">Subject</label>
+            <input id="email-subject" type="text" />
+            <label for="email-body">Message <span class="legend-sub">edit anything before sending</span></label>
+            <textarea id="email-body" rows="14"></textarea>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">Open in email app</button>
+              <button type="button" id="copy-email-btn" class="btn-quiet">Copy text</button>
+              <button type="button" id="cancel-email-btn" class="btn-quiet">Close</button>
+            </div>
+            <p id="email-status" class="email-status" role="status"></p>
+          </form>
+          <div id="progress-tiles" class="tiles"></div>
+          <figure class="progress-figure">
+            <figcaption class="progress-caption">Share of rated boxes that got a 😊, each school day</figcaption>
+            <div id="progress-chart" class="progress-chart"></div>
+            <div id="progress-tooltip" class="chart-tooltip" role="status" hidden></div>
+            <ul class="chart-legend" aria-label="Legend">
+              <li><span class="key key-bar" aria-hidden="true"></span>Happy share</li>
+              <li><span class="key key-skip" aria-hidden="true"></span>Skipped (doesn't count)</li>
+              <li><span class="key key-empty" aria-hidden="true"></span>Not charted</li>
+            </ul>
+          </figure>
+          <details class="table-view">
+            <summary>Show as a table</summary>
+            <div id="progress-table"></div>
+          </details>
+          <p id="progress-error" class="error" role="alert"></p>
+        </section>
+      </section>
+
+      <!-- Edit a student's details and chart layout -->
+      <section id="view-edit" class="view" hidden>
+        <button id="edit-back-btn" type="button" class="btn-quiet">&larr; Back to chart</button>
+        <h2>Edit <span id="edit-title"></span></h2>
+        <p class="lede">Change this student's details and what their chart tracks.</p>
+
+        <form id="edit-student-form" class="edit-student">
+          <fieldset class="add-student">
+            <legend>Details</legend>
+            <div class="field-row">
+              <div>
+                <label for="edit-name">Name</label>
+                <input id="edit-name" type="text" autocomplete="off" required />
+              </div>
+              <div>
+                <label for="edit-student-id">Student ID</label>
+                <input id="edit-student-id" type="text" autocomplete="off" required />
+              </div>
+            </div>
+            <label for="edit-description">Description</label>
+            <textarea id="edit-description" rows="3" placeholder="What should other teachers know about this student?"></textarea>
+          </fieldset>
+
+          <fieldset class="add-student">
+            <legend>Teachers <span class="legend-sub">everyone here can fill in and edit this chart</span></legend>
+            <ul id="edit-teacher-list" class="people-list"></ul>
+            <label for="edit-teacher-email">Add a teacher</label>
+            <div class="inline-add">
+              <input id="edit-teacher-email" type="email" autocomplete="off" placeholder="coteacher@school.org" />
+              <button type="button" id="add-teacher-btn" class="btn-quiet btn-small">✉ Invite</button>
+            </div>
+            <p class="hint">They'll get an email with a link. Once they log in (or create an account) with that email, this student shows up on their home page. Changes to teachers save right away.</p>
+            <p id="edit-teacher-status" class="email-status" role="status"></p>
+          </fieldset>
+
+          <fieldset class="add-student">
+            <legend>Parents / guardians</legend>
+            <p id="edit-parent-count" class="progress-sub"></p>
+            <label for="edit-parent-emails">Parent email</label>
+            <input id="edit-parent-emails" type="email" multiple autocomplete="off" placeholder="parent@example.com (separate several with commas)" />
+            <label for="edit-update-frequency">Progress update reminders</label>
+            <select id="edit-update-frequency">
+              <option value="">Off</option>
+              <option value="weekly">Every week</option>
+              <option value="biweekly">Every 2 weeks</option>
+              <option value="monthly">Every month</option>
+            </select>
+            <div class="form-actions">
+              <button type="button" id="edit-send-invite-btn" class="btn-quiet btn-small">✉ Email parents a link to view the chart</button>
+            </div>
+            <p id="edit-invite-status" class="email-status" role="status"></p>
+          </fieldset>
+
+          <div class="layout-lists">
+            <fieldset class="add-student">
+              <legend>Rows <span class="legend-sub">parts of the day</span></legend>
+              <ol id="edit-periods" class="item-list"></ol>
+              <button type="button" id="add-period-btn" class="btn-quiet btn-small">+ Add row</button>
+            </fieldset>
+            <fieldset class="add-student">
+              <legend>Columns <span class="legend-sub">behaviors to track</span></legend>
+              <ol id="edit-categories" class="item-list"></ol>
+              <button type="button" id="add-category-btn" class="btn-quiet btn-small">+ Add column</button>
+            </fieldset>
+          </div>
+          <p class="hint">Renaming or removing a row or column doesn't delete past ratings, but they'll only show on the chart again if a row and column with the same names come back.</p>
+
+          <div class="form-actions">
+            <button type="submit" id="save-edit-btn" class="btn-primary">Save changes</button>
+            <button type="button" id="cancel-edit-btn" class="btn-quiet">Cancel</button>
+          </div>
+          <p id="edit-error" class="error" role="alert"></p>
+        </form>
       </section>
 
       <!-- Shown when an account has no users/{uid} doc -->
