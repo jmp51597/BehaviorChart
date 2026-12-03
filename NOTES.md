@@ -60,7 +60,7 @@ One doc per child.
 - `goalDuration` (map, optional): `{ amount: 4, unit: "weeks" }`; unit is `"days"`, `"weeks"` or `"months"`
 - `goalStart` / `goalEnd` (`YYYY-MM-DD` strings, optional): first and last day of the goal. Start is the day the student was added; end is computed from the duration (a 1-week goal from Monday ends Sunday). Only present when a duration was given. Teachers can change the goal, duration and start date from the chart page ("Edit goal").
 - `goalUpdatedBy` (UID) and `goalUpdatedAt` (timestamp): who last edited the goal from the chart page, and when
-- `goalHistory` (array of maps, optional): past goals, added when the goal text is changed. Each entry has `goal`, `replacedOn` (`YYYY-MM-DD`), `replacedBy` (UID) and, if it had one, `goalDuration` / `goalStart` / `goalEnd`. Kept for monthly reports.
+- `goalHistory` (array of maps, optional): past goals, added when the goal text is changed, or when a new round of the same goal starts after the old one ended. Each entry has `goal`, `replacedOn` (`YYYY-MM-DD`), `replacedBy` (UID) and, if it had one, `goalDuration` / `goalStart` / `goalEnd`. Shown in **Goal history** at the bottom of Progress (oldest entry last), where each past goal can be viewed again and downloaded as a PDF. A past goal without dates runs from the previous goal's `replacedOn` to the day before its own `replacedOn`.
 - `createdBy` (UID) and `createdAt` (timestamp): which teacher added the student, and when
 - `teacherIds` (array of UIDs): teachers who can view and edit this chart
 - `teacherInvites` (map, optional): teacher invites not used yet, keyed by invite code: `{ email, invitedBy, invitedOn }`. Removed when the invite is used or cancelled.

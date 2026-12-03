@@ -1366,3 +1366,63 @@ body:not(.show-parent-updates) .parent-updates {
   gap: 8px;
   flex-wrap: wrap;
 }
+
+/* ===== Goal history (bottom of Progress) ===== */
+.goal-history {
+  margin: 28px 0 0;
+}
+
+.goal-history h4 {
+  margin: 0 0 8px;
+}
+
+.goal-history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--rule);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.goal-history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+}
+
+.goal-history-item + .goal-history-item {
+  border-top: 1.5px solid var(--rule);
+}
+
+.goal-history-item.is-showing {
+  background: var(--happy-bg);
+}
+
+.goal-history-goal {
+  margin: 0;
+  font-weight: 700;
+}
+
+.goal-history-dates {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.goal-history-tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--happy-bg);
+  color: var(--happy);
+  font-size: 0.75rem;
+  font-weight: 700;
+  vertical-align: 1px;
+}
+
+.goal-history-item.is-showing .goal-history-tag {
+  background: #fff;
+}

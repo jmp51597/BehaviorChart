@@ -64,6 +64,8 @@ What parents see:
 
 **Progress** on the chart page shows the share of happy ratings, days charted, the best day, and a chart over time. View **Goal period**, **Last 2 weeks** or **Last 30 days**. **Show as a table** gives the day-by-day numbers.
 
+**Download PDF** (teachers only) saves a report of the range on screen: the summary numbers, a daily chart, week-by-week totals, results by behavior and by subject, and every school day with its notes. Pick **Goal period** first to get a finished-goal report.
+
 ## Things to tell people
 
 - **Use the email the invite was sent to.** Otherwise the link won't work.

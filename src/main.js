@@ -576,8 +576,11 @@ goalForm.addEventListener("submit", async (event) => {
 
   // Keep the old goal on record when the goal text changes, for later reports
   const update = { ...changes, goalUpdatedBy: currentUser.uid, goalUpdatedAt: serverTimestamp() };
-  if ((s.goal || "") && (s.goal || "") !== goal) {
-    const previous = { goal: s.goal, replacedOn: todayKey(), replacedBy: currentUser.uid };
+  // A new round of the same goal (started after the old one ended) is kept too
+  const newRound = Boolean(duration && s.goalEnd && start > s.goalEnd);
+  let previous = null;
+  if ((s.goal || "") && ((s.goal || "") !== goal || newRound)) {
+    previous = { goal: s.goal, replacedOn: todayKey(), replacedBy: currentUser.uid };
     if (s.goalDuration) {
       previous.goalDuration = s.goalDuration;
       previous.goalStart = s.goalStart;
@@ -592,6 +595,7 @@ goalForm.addEventListener("submit", async (event) => {
     await setDoc(doc(db, "students", currentStudentId), update, { merge: true });
     // Mirror the change locally so the boxes update without a reload
     currentStudent = { ...s, goal };
+    if (previous) currentStudent.goalHistory = [...(s.goalHistory || []), previous];
     if (duration) Object.assign(currentStudent, {
       goalDuration: changes.goalDuration, goalStart: changes.goalStart, goalEnd: changes.goalEnd
     });
@@ -798,6 +802,11 @@ let progressToken = 0;        // ignores slow responses from an older request
 function progressBounds() {
   const today = todayKey();
   const s = currentStudent;
+  const past = pastGoalInView();
+  if (past) {
+    const end = past.end < today ? past.end : today;
+    return { start: past.start, end: past.start > end ? past.start : end };
+  }
   if (progressRange === "goal" && s.goalStart && s.goalEnd) {
     const end = s.goalEnd < today ? s.goalEnd : today;
     return { start: s.goalStart, end: s.goalStart > today ? s.goalStart : end };
@@ -812,6 +821,7 @@ async function loadProgress() {
   const hasGoal = Boolean(currentStudent.goalStart && currentStudent.goalEnd);
   goalRangeBtn.hidden = !hasGoal;
   if (progressRange === "goal" && !hasGoal) progressRange = "14";
+  if (progressRange.startsWith("past:") && !pastGoalInView()) progressRange = "14";
   document.querySelectorAll(".range-btn").forEach((btn) => {
     btn.setAttribute("aria-pressed", String(btn.dataset.range === progressRange));
   });
@@ -848,6 +858,92 @@ document.querySelectorAll(".range-btn").forEach((btn) => {
   });
 });
 
+// ----- Goal history -----
+// Past goals come from students/{id}.goalHistory (oldest first), saved when a goal is replaced.
+// Each one gets the dates it ran, so its progress can be shown again.
+function pastGoals(student) {
+  const history = student.goalHistory || [];
+  return history.map((g, i) => {
+    let start = g.goalStart || history[i - 1]?.replacedOn || null;
+    let end = g.goalEnd || null;
+    const lastDay = g.replacedOn ? shiftDateKey(g.replacedOn, -1) : null;
+    if (!end || (lastDay && end > lastDay)) end = lastDay;
+    if (start && end && start > end) end = start;
+    const line = start && end
+      ? `${g.goalDuration ? `${formatDuration(g.goalDuration.amount, g.goalDuration.unit)} · ` : ""}${formatShortDate(dateFromKey(start))} – ${formatShortDate(dateFromKey(end))}`
+      : `Replaced ${g.replacedOn ? formatShortDate(dateFromKey(g.replacedOn)) : ""}`;
+    return { index: i, goal: g.goal || "(no goal text)", start, end, line };
+  });
+}
+
+// The past goal whose progress is on screen, or null
+function pastGoalInView() {
+  if (!currentStudent || !progressRange.startsWith("past:")) return null;
+  const past = pastGoals(currentStudent)[Number(progressRange.slice(5))];
+  return past && past.start && past.end ? past : null;
+}
+
+function showPastGoal(index) {
+  progressRange = `past:${index}`;
+  loadProgress();
+  document.querySelector("#progress-title").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderGoalHistory() {
+  const box = document.querySelector("#goal-history");
+  const list = document.querySelector("#goal-history-list");
+  const s = currentStudent;
+  const past = pastGoals(s);
+  list.textContent = "";
+  box.hidden = !past.length;
+  if (!past.length) return;
+
+  const item = ({ goal, line, current, index, viewable }) => {
+    const li = document.createElement("li");
+    li.className = "goal-history-item" + (current ? " is-current" : "");
+    const isOnScreen = current ? progressRange === "goal" : progressRange === `past:${index}`;
+    if (isOnScreen) li.classList.add("is-showing");
+    const text = document.createElement("div");
+    const title = document.createElement("p");
+    title.className = "goal-history-goal";
+    title.textContent = goal;
+    if (current) {
+      const tag = document.createElement("span");
+      tag.className = "goal-history-tag";
+      tag.textContent = "Current";
+      title.append(" ", tag);
+    }
+    const sub = document.createElement("p");
+    sub.className = "goal-history-dates";
+    sub.textContent = line;
+    text.append(title, sub);
+    li.appendChild(text);
+    if (viewable) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-quiet btn-small";
+      btn.textContent = isOnScreen ? "Showing" : "View progress";
+      btn.disabled = isOnScreen;
+      btn.addEventListener("click", () => {
+        if (current) { progressRange = "goal"; loadProgress(); }
+        else showPastGoal(index);
+      });
+      li.appendChild(btn);
+    }
+    return li;
+  };
+
+  if (s.goal || s.goalStart) {
+    list.appendChild(item({
+      goal: s.goal || "(no goal text)", line: goalDurationText(s) || "No dates set",
+      current: true, viewable: Boolean(s.goalStart && s.goalEnd)
+    }));
+  }
+  [...past].reverse().forEach((g) => {
+    list.appendChild(item({ ...g, current: false, viewable: Boolean(g.start && g.end) }));
+  });
+}
+
 // ----- Download PDF (teachers) -----
 // Builds a report of the range on screen. The PDF code loads only on the first tap.
 const downloadPdfBtn = document.querySelector("#download-pdf-btn");
@@ -878,13 +974,15 @@ downloadPdfBtn.addEventListener("click", async () => {
         if (text && text.trim()) notes.push({ key: r.key, period, text: text.trim() });
       });
     });
+    const past = pastGoalInView();
+    const shortDate = (key) => dateFromKey(key).toLocaleDateString(undefined, { month: "short", day: "numeric" });
     downloadProgressReport({
       studentName: s.name,
       schoolId: s.studentId || "",
-      goal: s.goal || "",
-      goalLine: goalDurationText(s),
-      rangeName: RANGE_NAMES[progressRange] || "Custom range",
-      rangeLabel: progressRangeLabelEl.textContent,
+      goal: past ? past.goal : s.goal || "",
+      goalLine: past ? past.line : goalDurationText(s),
+      rangeName: past ? "Past goal" : RANGE_NAMES[progressRange] || "Custom range",
+      rangeLabel: `${shortDate(start)} – ${shortDate(end)}`,
       start,
       end,
       rows,
@@ -953,7 +1051,11 @@ function renderProgress() {
   const rows = progressRows();
   const { start, end } = progressBounds();
   const shortDate = (key) => dateFromKey(key).toLocaleDateString(undefined, { month: "short", day: "numeric" });
-  progressRangeLabelEl.textContent = `${shortDate(start)} – ${shortDate(end)}`;
+  const past = pastGoalInView();
+  progressRangeLabelEl.textContent = past
+    ? `Past goal: "${past.goal}" · ${shortDate(start)} – ${shortDate(end)}`
+    : `${shortDate(start)} – ${shortDate(end)}`;
+  renderGoalHistory();
 
   // ----- Stat tiles -----
   const charted = rows.filter((r) => r.rated);
