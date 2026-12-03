@@ -1354,3 +1354,8 @@ table.chart td.notes-col {
   font-size: 0.9rem;
   overflow-wrap: anywhere;
 }
+
+/* Parent progress updates are switched off (SHOW_PARENT_UPDATES in main.js) */
+body:not(.show-parent-updates) .parent-updates {
+  display: none !important;
+}

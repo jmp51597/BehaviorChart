@@ -66,6 +66,12 @@ const saveGoalBtn = document.querySelector("#save-goal-btn");
 const DEFAULT_PERIODS = ["Subject"];
 const DEFAULT_CATEGORIES = ["Behavior"];
 
+// Parent progress updates (reminders, "Parent update due", "Email this update").
+// Turned off for now: the code stays, everything with class "parent-updates" is hidden.
+// Set to true to bring it all back.
+const SHOW_PARENT_UPDATES = false;
+document.body.classList.toggle("show-parent-updates", SHOW_PARENT_UPDATES);
+
 // Rating values stored in Firestore: 0 = sad, 1 = neutral, 2 = happy
 const FACES = { 0: "😞", 1: "😐", 2: "😊" };
 const FACE_NAMES = { 0: "tough", 1: "okay", 2: "happy" };
@@ -320,7 +326,7 @@ async function loadTeacherHome(message = null) {
     }
     if (updateIsDue(parentUpdates)) {
       const badge = document.createElement("span");
-      badge.className = "due-badge";
+      badge.className = "due-badge parent-updates";
       badge.textContent = "Parent update due";
       label.appendChild(badge);
     }

@@ -93,8 +93,8 @@
             <label for="new-parent-emails">Parent email</label>
             <input id="new-parent-emails" type="email" multiple autocomplete="off" placeholder="parent@example.com (separate several with commas)" />
             <label class="check"><input id="new-invite" type="checkbox" checked /> Email them a link to view the chart online</label>
-            <label class="check"><input id="new-updates" type="checkbox" /> Remind me to send them progress updates</label>
-            <div class="indent">
+            <label class="check parent-updates"><input id="new-updates" type="checkbox" /> Remind me to send them progress updates</label>
+            <div class="indent parent-updates">
               <label for="new-update-frequency" class="visually-hidden">How often</label>
               <select id="new-update-frequency" disabled>
                 <option value="weekly">Every week</option>
@@ -236,16 +236,16 @@
               <button type="button" class="range-btn" data-range="30">Last 30 days</button>
             </div>
           </div>
-          <div id="update-due" class="update-due teacher-only" hidden>
+          <div id="update-due" class="update-due teacher-only parent-updates" hidden>
             <span><strong>Parent update due.</strong> <span id="update-due-text"></span></span>
             <button id="send-due-update-btn" type="button" class="btn-primary btn-compact">Send update</button>
           </div>
           <div class="progress-subrow">
             <p id="progress-range-label" class="progress-sub"></p>
-            <button id="email-update-btn" type="button" class="btn-quiet btn-small teacher-only">✉ Email this update</button>
+            <button id="email-update-btn" type="button" class="btn-quiet btn-small teacher-only parent-updates">✉ Email this update</button>
           </div>
 
-          <form id="email-form" class="email-form teacher-only" hidden>
+          <form id="email-form" class="email-form teacher-only parent-updates" hidden>
             <h4>Email this update</h4>
             <p class="progress-sub">Opens your email app with the summary filled in, so you can check it before sending.</p>
             <label for="email-to">Send to</label>
@@ -320,8 +320,8 @@
             <p id="edit-parent-count" class="progress-sub"></p>
             <label for="edit-parent-emails">Parent email</label>
             <input id="edit-parent-emails" type="email" multiple autocomplete="off" placeholder="parent@example.com (separate several with commas)" />
-            <label for="edit-update-frequency">Progress update reminders</label>
-            <select id="edit-update-frequency">
+            <label for="edit-update-frequency" class="parent-updates">Progress update reminders</label>
+            <select id="edit-update-frequency" class="parent-updates">
               <option value="">Off</option>
               <option value="weekly">Every week</option>
               <option value="biweekly">Every 2 weeks</option>
