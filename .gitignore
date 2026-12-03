@@ -25,3 +25,10 @@ dist-ssr
 
 # reference images (not for public redistribution)
 reference/
+
+# Test tools and results (Run tests.command)
+.tools/
+test-results.txt
+firestore-debug.log
+.firebase/
+_old-version/

@@ -43,8 +43,10 @@ service cloud.firestore {
 
     // ----- Accounts -----
     match /users/{uid} {
-      // Teachers can see each other's names on a shared student
-      allow read: if signedIn() && (request.auth.uid == uid || isTeacher());
+      // Teachers can look up one account at a time (names on a shared student),
+      // but nobody can list every account
+      allow get: if signedIn() && (request.auth.uid == uid || isTeacher());
+      allow list: if false;
 
       // A new account gets its role only from an invite sent to its email
       allow create: if signedIn()
