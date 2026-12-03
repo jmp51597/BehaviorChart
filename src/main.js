@@ -62,13 +62,9 @@ const saveGoalBtn = document.querySelector("#save-goal-btn");
 
 // Starting rows and columns for a new student's chart (from the paper
 // reference charts). Teachers will be able to customize these per kid later.
-const DEFAULT_PERIODS = [
-  "Morning Work", "Morning Meeting", "Math", "Reading",
-  "Writing", "Science/Social Studies", "Recess", "Lunch"
-];
-const DEFAULT_CATEGORIES = [
-  "Listen to Teacher", "Quiet Worker", "Raise Hand", "Stay in Seat", "Finish Work"
-];
+// New students start with placeholders; teachers rename them in Edit student
+const DEFAULT_PERIODS = ["Subject"];
+const DEFAULT_CATEGORIES = ["Behavior"];
 
 // Rating values stored in Firestore: 0 = sad, 1 = neutral, 2 = happy
 const FACES = { 0: "😞", 1: "😐", 2: "😊" };
@@ -154,19 +150,53 @@ function readGoalDuration(amountInput = newGoalAmountInput, unitSelect = newGoal
 }
 
 // ----- Auth buttons -----
+// Phones often add a space after an autofilled email, which Firebase rejects
+function typedEmail() {
+  const email = emailInput.value.trim().toLowerCase();
+  emailInput.value = email;
+  return email;
+}
+
+// Turn Firebase's error codes into plain words
+function authErrorText(err) {
+  switch (err.code) {
+    case "auth/invalid-email":
+    case "auth/missing-email":
+      return "That doesn't look like an email address. Check for typos, like a missing @ or .com.";
+    case "auth/missing-password":
+      return "Type a password.";
+    case "auth/weak-password":
+      return "Pick a password with at least 6 characters.";
+    case "auth/email-already-in-use":
+      return "There's already an account with this email. Tap Log in instead.";
+    case "auth/invalid-credential":
+    case "auth/wrong-password":
+    case "auth/user-not-found":
+      return "The email or password is wrong. If you're new, tap Create account.";
+    case "auth/too-many-requests":
+      return "Too many tries. Wait a few minutes and try again.";
+    case "auth/network-request-failed":
+      return "Couldn't reach the internet. Check your connection and try again.";
+    default:
+      return err.message;
+  }
+}
+
 document.querySelector("#signup-btn").addEventListener("click", async () => {
+  statusEl.textContent = "";
   try {
-    await createUserWithEmailAndPassword(auth, emailInput.value, passwordInput.value);
+    await createUserWithEmailAndPassword(auth, typedEmail(), passwordInput.value);
   } catch (err) {
-    statusEl.textContent = err.message;
+    statusEl.textContent = authErrorText(err);
   }
 });
 
 document.querySelector("#login-btn").addEventListener("click", async () => {
+  statusEl.textContent = "";
   try {
-    await signInWithEmailAndPassword(auth, emailInput.value, passwordInput.value);
+    await signInWithEmailAndPassword(auth, typedEmail(), passwordInput.value);
   } catch (err) {
-    statusEl.textContent = err.message;
+    statusEl.textContent = authErrorText(err);
   }
 });
 
@@ -227,6 +257,10 @@ onAuthStateChanged(auth, async (user) => {
       await loadParentHome(inviteResult);
     } else {
       showView("norole");
+      // Show which account this is, so it can be matched up in the Firebase console
+      const roleNote = userSnap.exists() ? ` Role on file: "${role ?? ""}".` : " No role on file yet.";
+      document.querySelector("#norole-account").textContent =
+        `Logged in as ${user.email} (account ID ${user.uid}).${roleNote}`;
       if (inviteResult?.error) {
         document.querySelector("#view-norole .lede").textContent = inviteResult.error;
       }
@@ -1160,8 +1194,8 @@ function openEditStudent() {
   editDescriptionInput.value = s.description || "";
   editPeriodsList.textContent = "";
   editCategoriesList.textContent = "";
-  (s.periods || []).forEach((p) => addListItem(editPeriodsList, p, "Row name"));
-  (s.categories || []).forEach((c) => addListItem(editCategoriesList, c, "Column name"));
+  (s.periods || []).forEach((p) => addListItem(editPeriodsList, p, "Subject name"));
+  (s.categories || []).forEach((c) => addListItem(editCategoriesList, c, "Behavior name"));
   editParentEmailsInput.value = (s.parentEmails || []).join(", ");
   editUpdateFrequency.value = s.parentUpdates?.frequency || "";
   const linked = (s.parentIds || []).length;
@@ -1179,10 +1213,10 @@ function openEditStudent() {
 
 document.querySelector("#edit-student-btn").addEventListener("click", openEditStudent);
 document.querySelector("#add-period-btn").addEventListener("click", () => {
-  addListItem(editPeriodsList, "", "Row name").focus();
+  addListItem(editPeriodsList, "", "Subject name").focus();
 });
 document.querySelector("#add-category-btn").addEventListener("click", () => {
-  addListItem(editCategoriesList, "", "Column name").focus();
+  addListItem(editCategoriesList, "", "Behavior name").focus();
 });
 const backToChart = () => openChart(currentStudentId, currentDateKey);
 document.querySelector("#edit-back-btn").addEventListener("click", backToChart);
@@ -1201,7 +1235,7 @@ editStudentForm.addEventListener("submit", async (event) => {
     studentId.toLowerCase() !== (currentStudent.studentId || "").toLowerCase() &&
     myStudentIds.has(studentId.toLowerCase())
   ) problem = `You already have a student with ID ${studentId}.`;
-  else problem = listProblem(periods, "row") || listProblem(categories, "column");
+  else problem = listProblem(periods, "subject") || listProblem(categories, "behavior");
   const parentEmails = parseEmails(editParentEmailsInput.value);
   const frequency = editUpdateFrequency.value;
   if (!problem && !editParentEmailsInput.checkValidity()) {

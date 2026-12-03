@@ -39,7 +39,7 @@
             New here? Type the email the invite was sent to, pick a password, and tap <em>Create account</em>. Already have an account? Just log in.
           </div>
           <label for="email">Email</label>
-          <input id="email" type="email" autocomplete="email" />
+          <input id="email" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email" />
           <label for="password">Password</label>
           <input id="password" type="password" autocomplete="current-password" />
           <div class="login-actions">
@@ -335,17 +335,17 @@
 
           <div class="layout-lists">
             <fieldset class="add-student">
-              <legend>Rows <span class="legend-sub">parts of the day</span></legend>
+              <legend>Subjects <span class="legend-sub">down the left side</span></legend>
               <ol id="edit-periods" class="item-list"></ol>
-              <button type="button" id="add-period-btn" class="btn-quiet btn-small">+ Add row</button>
+              <button type="button" id="add-period-btn" class="btn-quiet btn-small">+ Add subject</button>
             </fieldset>
             <fieldset class="add-student">
-              <legend>Columns <span class="legend-sub">behaviors to track</span></legend>
+              <legend>Behaviors <span class="legend-sub">across the top</span></legend>
               <ol id="edit-categories" class="item-list"></ol>
-              <button type="button" id="add-category-btn" class="btn-quiet btn-small">+ Add column</button>
+              <button type="button" id="add-category-btn" class="btn-quiet btn-small">+ Add behavior</button>
             </fieldset>
           </div>
-          <p class="hint">Renaming or removing a row or column doesn't delete past ratings, but they'll only show on the chart again if a row and column with the same names come back.</p>
+          <p class="hint">Renaming or removing a subject or behavior doesn't delete past ratings, but they'll only show on the chart again if a subject and behavior with the same names come back.</p>
 
           <div class="form-actions">
             <button type="submit" id="save-edit-btn" class="btn-primary">Save changes</button>
@@ -359,6 +359,7 @@
       <section id="view-norole" class="view" hidden>
         <h2>Your account isn't set up yet</h2>
         <p class="lede">Ask your child's teacher to add you, then log in again.</p>
+        <p id="norole-account"></p>
       </section>
     </main>
 

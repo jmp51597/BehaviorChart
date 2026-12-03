@@ -1347,3 +1347,10 @@ table.chart td.notes-col {
     flex-wrap: wrap;
   }
 }
+
+/* Which account is logged in, on the "not set up yet" screen */
+#norole-account {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}

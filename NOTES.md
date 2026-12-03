@@ -69,7 +69,7 @@ One doc per child.
 - `categories` (array of strings): columns of the grid, e.g. `["Listen to Teacher", "Stay in Seat"]`
 - `updatedBy` (UID) and `updatedAt` (timestamp): who last saved the student from the Edit student screen, and when
 - Teachers can change the name, student ID, description, rows (`periods`) and columns (`categories`) from the chart page ("Edit student"). Rows and columns can be added, renamed, reordered and removed; names must be non-blank, unique (ignoring case) and can't contain `__`. Ratings are keyed by name, so renaming or removing a row/column leaves past ratings in the day docs but hides them from the chart.
-- Students added from the teacher home start with the default periods and categories from the reference charts (see `DEFAULT_PERIODS` / `DEFAULT_CATEGORIES` in `src/main.js`), and the adding teacher as the only teacher.
+- Students added from the teacher home start with one placeholder row "Subject" and one column "Behavior" for the teacher to rename and add to (see `DEFAULT_PERIODS` / `DEFAULT_CATEGORIES` in `src/main.js`), and the adding teacher as the only teacher.
 
 ### `students/{studentId}/days/{YYYY-MM-DD}`
 One doc per student per day (one read loads the whole day's grid).
