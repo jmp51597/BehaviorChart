@@ -848,6 +848,60 @@ document.querySelectorAll(".range-btn").forEach((btn) => {
   });
 });
 
+// ----- Download PDF (teachers) -----
+// Builds a report of the range on screen. The PDF code loads only on the first tap.
+const downloadPdfBtn = document.querySelector("#download-pdf-btn");
+const RANGE_NAMES = { goal: "Goal period", "14": "Last 2 weeks", "30": "Last 30 days" };
+
+downloadPdfBtn.addEventListener("click", async () => {
+  if (!progressLoaded || !currentStudent) return;
+  const label = downloadPdfBtn.textContent;
+  downloadPdfBtn.disabled = true;
+  downloadPdfBtn.textContent = "Making PDF…";
+  progressErrorEl.textContent = "";
+  try {
+    const { downloadProgressReport } = await import("./progressReport.js");
+    const { start, end } = progressBounds();
+    const s = currentStudent;
+    const rows = progressRows().map((r) => ({
+      ...r,
+      skipReason: r.skipped ? skipReasonText(r.skipped) : "",
+      skipNote: r.skipped?.note || ""
+    }));
+    const ratingsByDay = new Map();
+    const notes = [];
+    rows.forEach((r) => {
+      const day = progressDays.get(r.key);
+      if (!day || r.skipped) return;
+      ratingsByDay.set(r.key, day.ratings || {});
+      Object.entries(day.notes || {}).forEach(([period, text]) => {
+        if (text && text.trim()) notes.push({ key: r.key, period, text: text.trim() });
+      });
+    });
+    downloadProgressReport({
+      studentName: s.name,
+      schoolId: s.studentId || "",
+      goal: s.goal || "",
+      goalLine: goalDurationText(s),
+      rangeName: RANGE_NAMES[progressRange] || "Custom range",
+      rangeLabel: progressRangeLabelEl.textContent,
+      start,
+      end,
+      rows,
+      ratingsByDay,
+      periods: s.periods || [],
+      categories: s.categories || [],
+      notes,
+      generatedBy: currentUser?.email || ""
+    });
+  } catch (err) {
+    progressErrorEl.textContent = `Couldn't make the PDF: ${err.message}`;
+  } finally {
+    downloadPdfBtn.disabled = false;
+    downloadPdfBtn.textContent = label;
+  }
+});
+
 // Keeps the chart in step when a teacher taps a box or skips a day
 function progressDayChanged(dateKey, ratings, skipped = currentDaySkipped) {
   if (!progressLoaded) return;

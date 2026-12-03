@@ -60,13 +60,9 @@ What parents see:
 - Nothing they can change.
 - More than one child on the same account, with a separate invite for each.
 
-## 6. Progress and updates
+## 6. Progress
 
-The chart page tracks how the student is doing over time and helps you send updates to parents.
-
-- **Progress** shows the share of happy ratings, days charted, the best day, and a chart over time. View **Goal period**, **Last 2 weeks** or **Last 30 days**. **Show as a table** gives the day-by-day numbers.
-- **✉ Email this update** writes a summary you can edit and send from your email app.
-- **Progress update reminders** (in **Edit student**): pick every week, 2 weeks or month. A "Parent update due" badge shows on your home page when it's time. **Send update** fills in the parents' emails for you.
+**Progress** on the chart page shows the share of happy ratings, days charted, the best day, and a chart over time. View **Goal period**, **Last 2 weeks** or **Last 30 days**. **Show as a table** gives the day-by-day numbers.
 
 ## Things to tell people
 

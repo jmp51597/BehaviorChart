@@ -1359,3 +1359,10 @@ table.chart td.notes-col {
 body:not(.show-parent-updates) .parent-updates {
   display: none !important;
 }
+
+/* Buttons on the right of the Progress date line */
+.progress-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
