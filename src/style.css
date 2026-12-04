@@ -161,11 +161,188 @@ input:focus {
   font-size: 0.9rem;
 }
 
-/* ===== Login: a sheet of ruled paper ===== */
-#view-login {
-  min-height: calc(100vh - 96px);
-  display: flex;
-  align-items: center;
+/* ===== Login: a landing page around a sheet of ruled paper ===== */
+.landing-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  grid-template-areas:
+    "intro   login"
+    "preview login";
+  column-gap: 56px;
+  row-gap: 28px;
+  align-items: start;
+  padding: 24px 0 8px;
+}
+
+.landing-intro { grid-area: intro; }
+.landing .login { grid-area: login; justify-self: end; }
+.landing-preview { grid-area: preview; }
+
+.landing-eyebrow {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--happy-bg);
+  color: var(--happy);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.landing h1 {
+  font-size: 1.35rem;
+  margin-bottom: 18px;
+}
+
+.landing-headline {
+  margin: 0 0 16px;
+  font-size: clamp(2.1rem, 4.4vw, 3.3rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  max-width: 15ch;
+}
+
+.landing-lede {
+  font-size: 1.1rem;
+  margin-bottom: 0;
+}
+
+.login-title {
+  font-size: 1.5rem;
+  margin: 0 0 4px;
+}
+
+/* The pretend chart: stickers on paper */
+.landing-preview {
+  margin: 0;
+  padding: 18px 18px 14px;
+  background: #fff;
+  border: 1.5px solid var(--rule);
+  border-radius: var(--radius);
+  transform: rotate(-1.2deg);
+  max-width: 520px;
+}
+
+.preview-chart {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 6px;
+  font-size: 0.8rem;
+}
+
+.preview-chart th {
+  color: var(--ink-soft);
+  font-weight: 700;
+  text-align: left;
+  padding: 0 4px;
+}
+
+.preview-chart thead th {
+  text-align: center;
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.preview-chart td {
+  height: 38px;
+  text-align: center;
+  font-size: 1.3rem;
+  border-radius: 8px;
+  border: 1.5px dashed var(--rule);
+}
+
+.preview-chart .r-happy { background: var(--happy-bg); border: 1.5px solid var(--happy); }
+.preview-chart .r-okay { background: var(--okay-bg); border: 1.5px solid var(--okay); }
+.preview-chart .r-tough { background: var(--tough-bg); border: 1.5px solid var(--tough); }
+
+.landing-preview figcaption {
+  margin: 8px 6px 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+/* How it works */
+.landing-steps {
+  margin: 56px 0 0;
+  padding: 40px 0 0;
+  border-top: 1.5px solid var(--rule);
+}
+
+.landing-steps-title {
+  font-size: 1.6rem;
+  margin-bottom: 20px;
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  counter-reset: step;
+}
+
+.steps li {
+  position: relative;
+  padding: 20px 20px 18px;
+  background: #fff;
+  border: 1.5px solid var(--rule);
+  border-radius: var(--radius);
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.step-face {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--happy-bg);
+  font-size: 1.4rem;
+  margin-bottom: 12px;
+}
+
+.steps h3 {
+  margin: 0 0 6px;
+  font-size: 1.1rem;
+}
+
+.steps p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.landing-extras {
+  margin: 20px 0 0;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 860px) {
+  .landing-hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "intro"
+      "login"
+      "preview";
+    padding-top: 4px;
+  }
+  .landing .login { justify-self: stretch; max-width: none; }
+  .landing-preview { transform: none; max-width: none; }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .landing-steps { margin-top: 40px; padding-top: 32px; }
 }
 
 .login {

@@ -9,19 +9,19 @@
     <meta name="theme-color" content="#ffffff" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Behavior Chart" />
+    <meta name="apple-mobile-web-app-title" content="Behavior Path" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="src/style.css">
-    <title>Behavior Chart</title>
+    <title>Behavior Path</title>
   </head>
   <body>
     <!-- Shown on every screen once logged in -->
     <header id="app-header" hidden>
-      <span class="brand"><span class="brand-mark" aria-hidden="true">😊</span> Behavior Chart</span>
+      <span class="brand"><span class="brand-mark" aria-hidden="true">😊</span> Behavior Path</span>
       <span class="account">
         <span id="whoami"></span>
         <button id="logout-btn" class="btn-quiet">Log out</button>
@@ -30,23 +30,69 @@
 
     <main>
       <!-- Login -->
-      <section id="view-login" class="view" hidden>
-        <div class="login">
-          <h1><span class="brand-mark" aria-hidden="true">😊</span> Behavior Chart</h1>
-          <p class="lede">One shared chart for every teacher who works with your student, and a window for their parents.</p>
-          <div id="invite-banner" class="invite-banner" hidden>
-            <strong>You've been invited to follow a student's behavior chart.</strong>
-            New here? Type the email the invite was sent to, pick a password, and tap <em>Create account</em>. Already have an account? Just log in.
+      <section id="view-login" class="view landing" hidden>
+        <div class="landing-hero">
+          <div class="landing-intro">
+            <p class="landing-eyebrow">For teachers and families</p>
+            <h1><span class="brand-mark" aria-hidden="true">😊</span> Behavior Path</h1>
+            <p class="landing-headline">Every teacher on one chart. Every parent in the loop.</p>
+            <p class="lede landing-lede">One shared chart for every teacher who works with your student, and a window for their parents.</p>
           </div>
-          <label for="email">Email</label>
-          <input id="email" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email" />
-          <label for="password">Password</label>
-          <input id="password" type="password" autocomplete="current-password" />
-          <div class="login-actions">
-            <button id="login-btn" class="btn-primary">Log in</button>
-            <button id="signup-btn" class="btn-quiet">Create account</button>
+
+          <div class="login">
+            <h2 class="login-title">Log in</h2>
+            <div id="invite-banner" class="invite-banner" hidden>
+              <strong>You've been invited to follow a student's behavior path.</strong>
+              New here? Type the email the invite was sent to, pick a password, and tap <em>Create account</em>. Already have an account? Just log in.
+            </div>
+            <label for="email">Email</label>
+            <input id="email" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="email" />
+            <label for="password">Password</label>
+            <input id="password" type="password" autocomplete="current-password" />
+            <div class="login-actions">
+              <button id="login-btn" class="btn-primary">Log in</button>
+              <button id="signup-btn" class="btn-quiet">Create account</button>
+            </div>
+            <p id="status" class="error" role="alert"></p>
           </div>
-          <p id="status" class="error" role="alert"></p>
+
+          <!-- A pretend sticker chart, so people see what the app is before they sign up -->
+          <figure class="landing-preview" aria-label="Example of a daily chart">
+            <table class="preview-chart">
+              <thead>
+                <tr><th></th><th>Stay in seat</th><th>Raise hand</th><th>Finish work</th></tr>
+              </thead>
+              <tbody>
+                <tr><th>Morning work</th><td class="r-happy">😊</td><td class="r-happy">😊</td><td class="r-okay">😐</td></tr>
+                <tr><th>Math</th><td class="r-okay">😐</td><td class="r-happy">😊</td><td class="r-happy">😊</td></tr>
+                <tr><th>Reading</th><td class="r-happy">😊</td><td class="r-tough">😞</td><td class="r-happy">😊</td></tr>
+                <tr><th>Recess</th><td class="r-happy">😊</td><td class="r-happy">😊</td><td class="r-empty"></td></tr>
+              </tbody>
+            </table>
+            <figcaption>A day on the chart: tap a box to rate it, and everyone sees it right away.</figcaption>
+          </figure>
+        </div>
+
+        <div class="landing-steps">
+          <h2 class="landing-steps-title">How it works</h2>
+          <ol class="steps">
+            <li>
+              <span class="step-face" aria-hidden="true">😊</span>
+              <h3>Rate in a tap</h3>
+              <p>Teachers rate each part of the day happy, okay or tough, with a note when it helps. No paper to lose.</p>
+            </li>
+            <li>
+              <span class="step-face" aria-hidden="true">🤝</span>
+              <h3>Share one chart</h3>
+              <p>Every teacher who works with a student fills in the same record, so the whole day is in one place.</p>
+            </li>
+            <li>
+              <span class="step-face" aria-hidden="true">🏡</span>
+              <h3>Parents follow along</h3>
+              <p>Parents get a link to a read-only view of their child's chart, goal and progress, any time of day.</p>
+            </li>
+          </ol>
+          <p class="landing-extras">Set goals, watch progress week by week, and download a report when a goal is done.</p>
         </div>
       </section>
 

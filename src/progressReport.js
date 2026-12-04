@@ -83,7 +83,7 @@ export function buildProgressReport(data) {
   };
 
   // ----- Title block -----
-  text("Behavior Chart progress report", M, y, { size: 10, color: INK_SOFT });
+  text("Behavior Path progress report", M, y, { size: 10, color: INK_SOFT });
   y += 22;
   text(data.studentName || "Student", M, y, { size: 20, bold: true });
   if (data.schoolId) text(`Student ID ${data.schoolId}`, pageW - M, y, { size: 10, color: INK_SOFT, align: "right" });

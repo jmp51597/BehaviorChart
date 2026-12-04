@@ -1,7 +1,7 @@
 {
-  "name": "Behavior Chart",
-  "short_name": "Behavior Chart",
-  "description": "A shared daily behavior chart for teachers and parents.",
+  "name": "Behavior Path",
+  "short_name": "Behavior Path",
+  "description": "A shared daily behavior path for teachers and parents.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

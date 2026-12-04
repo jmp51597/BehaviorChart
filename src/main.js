@@ -1769,7 +1769,7 @@ function inviteEmailText(studentName, link) {
   return [
     "Hi,",
     "",
-    `I've set up an online behavior chart for ${studentName}. Teachers fill it in during the school day, and you can look at it any time to see how the day is going.`,
+    `I've set up an online behavior path for ${studentName}. Teachers fill it in during the school day, and you can look at it any time to see how the day is going.`,
     "",
     "To see it, open this link:",
     link,
@@ -1807,7 +1807,7 @@ function showInviteStep(name, emails, link) {
 document.querySelector("#send-invite-btn").addEventListener("click", () => {
   const p = pendingInviteEmail;
   if (!p) return;
-  openMailto(p.emails, `${p.name}'s behavior chart`, inviteEmailText(p.name, p.link));
+  openMailto(p.emails, `${p.name}'s behavior path`, inviteEmailText(p.name, p.link));
   inviteStepStatusEl.textContent = "Your email app should open with the invite. Nothing is sent until you press Send there.";
 });
 
@@ -1842,7 +1842,7 @@ document.querySelector("#edit-send-invite-btn").addEventListener("click", async 
   const name = editNameInput.value.trim() || currentStudent.name;
   try {
     const invite = await createInvite(currentStudentId, name, emails);
-    openMailto(emails, `${name}'s behavior chart`, inviteEmailText(name, invite.link));
+    openMailto(emails, `${name}'s behavior path`, inviteEmailText(name, invite.link));
     editInviteStatusEl.textContent = (isLocalOnlyAddress()
       ? "Invite created. Note: the app is only on this computer right now, so the link won't open for parents until it's put online. "
       : "") + "Your email app should open with the invite. If you changed the emails, remember to Save changes too.";
@@ -1994,7 +1994,7 @@ function teacherInviteEmailText(studentName, link) {
   return [
     "Hi,",
     "",
-    `I've added you as a teacher on ${studentName}'s behavior chart, so we can both fill it in during the day and keep one shared record.`,
+    `I've added you as a teacher on ${studentName}'s behavior path, so we can both fill it in during the day and keep one shared record.`,
     "",
     "To get to it, open this link:",
     link,
