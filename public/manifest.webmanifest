@@ -1,6 +1,6 @@
 {
-  "name": "Behavior Path",
-  "short_name": "Behavior Path",
+  "name": "BehaviorPath",
+  "short_name": "BehaviorPath",
   "description": "A shared daily behavior path for teachers and parents.",
   "start_url": "/",
   "scope": "/",
